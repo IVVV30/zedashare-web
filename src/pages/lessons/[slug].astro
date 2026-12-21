@@ -24,6 +24,12 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
       </p>
     </header>
     <div class="prose"><Content /></div>
+    {l.data.sources.length > 0 && (
+      <section class="sources" aria-labelledby="src-h">
+        <h2 id="src-h">原始新聞</h2>
+        <ul>{l.data.sources.map((x) => <li><a href={x.url} rel="noopener">{x.name}</a></li>)}</ul>
+      </section>
+    )}
     <aside class="follow">
       <p>有新的一集時，IG 會先看到。</p>
       <a class="btn" href={IG} rel="noopener">在 IG 追蹤 @zedashare</a>
@@ -58,6 +64,9 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
   .prose :global(li) { margin-bottom: 0.6em; }
   .prose :global(pre) { background: var(--ink); color: var(--paper); padding: 1.1rem 1.25rem; border-radius: 4px; white-space: pre-wrap; font-family: var(--zh); font-size: var(--s0); line-height: 1.7; }
   .prose :global(pre code) { font-family: inherit; }
+  .sources { max-width: var(--measure); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .sources h2 { font-size: var(--s1); font-weight: 900; margin: 0 0 0.5rem; }
+  .sources ul { margin: 0; padding-left: 1.2em; }
   .follow { margin-top: 4rem; padding: 2rem 0; border-top: 3px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
   .follow p { margin: 0; font-weight: 700; }
   .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 700; }

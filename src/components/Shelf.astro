@@ -1,41 +1,50 @@
 ---
-// 書架（PIC 2026-12-21 選方案 C）：
-// 桌機：書脊排架，滑鼠移上或鍵盤選到時，那本書轉出封面。集數超過一屏寬時，捲動帶動整排橫移（Motion Library #93）。
-// 手機與減少動態：直接排封面，左右滑。
+// 唱片架（PIC 2026-12-21 定案，取代書架）：
+// 每一集是一張唱片。殼依主持線上色，深度線貼「剪報」（我們自己排版的標題，不放新聞截圖），分享線貼成品照片。
+// 桌機：選到（滑鼠移上或鍵盤）時黑膠往右滑出、貼紙慢慢轉；集數超過一屏寬時，捲動帶動整排橫移（Motion Library #93）。
+// 手機與減少動態：黑膠固定露出一半、不轉，左右滑。
 import { getCollection } from 'astro:content';
 import { u } from '../scripts/url';
 const all = (await getCollection('lessons')).sort((a, b) => a.data.ep - b.data.ep);
-// 書高略有不同，像真的書架
-const heights = [1, 0.94, 0.97, 0.95, 0.99, 0.93];
+const fmt = (d?: Date) => (d ? `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}` : '');
 ---
 <section id="shelf" class="shelf" aria-labelledby="shelf-h">
   <div class="shelf-head wrap">
     <h2 id="shelf-h">所有集數</h2>
-    <p>橘色是 Zeda 的工具分享，紫色是 Zedash 的深度觀點。</p>
+    <p>紫色是 Zedash 的深度觀點，橘色是 Zeda 的工具分享。</p>
   </div>
   <div class="shelf-scroll">
-    <ul class="shelf-track">
+    <ul class="crate">
       {all.map((l, i) => {
         const ready = l.data.publish;
         const ep = `EP${String(l.data.ep).padStart(2, '0')}`;
         const host = l.data.line === 'share' ? 'Zeda' : 'Zedash';
         const inner = (
           <>
-            <span class="face spine-face" aria-hidden="true">
-              <span class="sp-ep latin">{ep}</span>
-              <span class="sp-title">{l.data.spine ?? l.data.title}</span>
-              <span class="sp-mark latin">Z</span>
-            </span>
-            {l.data.cover && (
-              <span class="face cover-face">
-                <img src={u(l.data.cover)} alt="" width="480" height="600" loading="lazy" decoding="async" />
+            <span class="vinyl" aria-hidden="true">
+              <span class="label">
+                <span class="lb-ep latin">{ep}</span>
+                <span class="lb-t">{l.data.spine ?? l.data.title}</span>
               </span>
-            )}
+            </span>
+            <span class="sleeve" aria-hidden="true">
+              {l.data.clip && (
+                <span class="clip" style={`--tilt:${i % 2 ? 1.6 : -2.2}deg`}>
+                  <span class="clip-src"><span>{l.data.clip.kicker}</span><span class="latin">{fmt(l.data.date)}</span></span>
+                  <span class="clip-h">{l.data.clip.headline}</span>
+                  <span class="clip-body"></span>
+                </span>
+              )}
+              {l.data.photo && <span class="photo"><img src={u(l.data.photo)} alt="" width="480" height="480" loading="lazy" decoding="async" /></span>}
+              {(l.data.clip || l.data.photo) && <span class="tape" style={`--tx:${i % 2 ? 8 : 62}%;--tr:${i % 2 ? -8 : 9}deg`}></span>}
+              {!ready && <span class="soon-t">即將推出</span>}
+              <span class="sl-ep latin">{ep}</span>
+            </span>
             <span class="visually-hidden">{ep}，{host}：{l.data.title}{ready ? '' : '（即將推出）'}</span>
           </>
         );
         return (
-          <li class:list={['book', `book--${l.data.line}`, { 'book--soon': !ready, 'book--cover': !!l.data.cover }]} style={`--h:${heights[i % heights.length]}`}>
+          <li class:list={['rec', `rec--${l.data.line}`, { 'rec--soon': !ready }]}>
             {ready ? <a href={u(`lessons/${l.id}/`)}>{inner}</a> : <div>{inner}</div>}
           </li>
         );
@@ -52,8 +61,7 @@ const heights = [1, 0.94, 0.97, 0.95, 0.99, 0.93];
   const scroller = document.querySelector<HTMLElement>('.shelf-scroll');
   if (scroller && !calm) {
     gsap.matchMedia().add('(min-width: 900px)', () => {
-      // 預留一本書轉出封面的寬度
-      const dist = () => Math.max(0, scroller.scrollWidth + 260 - innerWidth);
+      const dist = () => Math.max(0, scroller.scrollWidth - innerWidth);
       if (dist() < 40) return;
       gsap.to(scroller, {
         x: () => -dist(), ease: 'none',
@@ -70,62 +78,90 @@ const heights = [1, 0.94, 0.97, 0.95, 0.99, 0.93];
   .shelf-head p { margin: 0; color: var(--muted); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* ── 手機與減少動態：封面朝外，左右滑 ── */
-  .shelf-scroll { --bh: 16rem; padding-inline: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter))); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  /* ── 共用（手機與減少動態）：黑膠固定露出一半 ── */
+  .shelf-scroll { --s: 13rem; --out: 0.75; padding-inline: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter))); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .shelf-scroll::-webkit-scrollbar { display: none; }
-  .shelf-track {
-    list-style: none; margin: 0; padding: 0 1.5rem 14px 0; display: flex; align-items: flex-end; gap: 1rem; width: max-content; min-width: 100%;
-    /* 木板：跟著整排書延伸 */
-    background: linear-gradient(#cfc6b8, #b9ae9d) bottom / 100% 14px no-repeat;
+  .crate {
+    list-style: none; margin: 0; padding: 0 1.5rem 18px 0; display: flex; align-items: flex-end; gap: 1.25rem;
+    width: max-content; min-width: 100%;
+    /* 唱片箱前緣 */
+    background: linear-gradient(#c9bfae, #ad9f89) bottom / 100% 18px no-repeat;
     filter: drop-shadow(0 10px 10px rgba(18,23,43,.12));
   }
-  .book { flex: 0 0 auto; scroll-snap-align: start; }
-  .book > a, .book > div { display: block; position: relative; text-decoration: none; color: inherit; height: var(--bh); width: calc(var(--bh) * 0.8); }
-  .face { position: absolute; inset: 0; }
-  .spine-face { display: none; }
-  .cover-face { border-radius: 1px 4px 4px 1px; overflow: hidden; box-shadow: inset 7px 0 8px -5px rgba(0,0,0,.45), 0 10px 16px -10px rgba(18,23,43,.45); }
-  .cover-face img { width: 100%; height: 100%; object-fit: cover; }
-  /* 沒有封面的（即將推出）一律顯示書脊 */
-  .book--soon > div { width: 5.5rem; }
-  .book--soon .spine-face { display: flex; }
-
-  /* ── 書脊外觀 ── */
-  .spine-face {
-    flex-direction: column; align-items: center; justify-content: space-between;
-    padding: 1rem 0 0.9rem; border-radius: 3px 3px 1px 1px; color: var(--paper);
-    background-image:
-      linear-gradient(90deg, rgba(0,0,0,.22), rgba(255,255,255,.14) 18%, rgba(255,255,255,0) 35%, rgba(0,0,0,0) 70%, rgba(0,0,0,.25)),
-      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px);
+  .rec { flex: 0 0 auto; scroll-snap-align: start; }
+  .rec > a, .rec > div {
+    position: relative; display: block; text-decoration: none; color: inherit;
+    width: calc(var(--s) * (1 + var(--out) * 0.95)); height: var(--s);
   }
-  .spine-face::before, .spine-face::after { content: ''; position: absolute; left: 0.5rem; right: 0.5rem; height: 2px; background: rgba(247,248,251,.55); }
-  .spine-face::before { top: 2.6rem; }
-  .spine-face::after { bottom: 3.2rem; }
-  .book--are .spine-face { background-color: var(--indigo); }
-  .book--share .spine-face { background-color: var(--coral); color: var(--ink); }
-  .book--share .spine-face::before, .book--share .spine-face::after { background: rgba(18,23,43,.35); }
-  .book--soon .spine-face { background: transparent; color: var(--muted); border: 2px dashed var(--rule); }
-  .book--soon .spine-face::before, .book--soon .spine-face::after { background: var(--rule); }
-  .sp-ep { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; }
-  .sp-title { writing-mode: vertical-rl; font-weight: 900; font-size: clamp(1.2rem, 1.8vw, 1.45rem); letter-spacing: 0.14em; flex: 1; display: flex; padding: 1.9rem 0 1.25rem; }
-  .sp-mark { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid currentColor; opacity: 0.8; font-size: 0.7rem; font-weight: 700; display: grid; place-items: center; }
+  .rec--soon > div { width: var(--s); }
 
-  /* ── 桌機：書脊排架，選到時轉出封面 ── */
+  /* 殼 */
+  .sleeve {
+    position: absolute; left: 0; bottom: 0; width: var(--s); height: var(--s); z-index: 2;
+    border-radius: 3px; overflow: hidden; container-type: inline-size;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 22px -12px rgba(18,23,43,.55);
+  }
+  .sleeve::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.025) 0 1px, transparent 1px 3px); }
+  .rec--are .sleeve { background: var(--indigo); }
+  .rec--share .sleeve { background: var(--coral); }
+  .rec--soon .sleeve { background: transparent; border: 2px dashed var(--rule); box-shadow: none; }
+  .rec--soon .sleeve::after { display: none; }
+  .soon-t { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; }
+  .sl-ep { position: absolute; right: 5cqi; bottom: 4cqi; font-weight: 700; font-size: 5.4cqi; color: rgba(247,248,251,.92); z-index: 3; }
+  .rec--share .sl-ep { color: var(--ink); }
+  .rec--soon .sl-ep { color: var(--muted); }
+
+  /* 剪報（我們自己排版，非新聞截圖） */
+  .clip {
+    position: absolute; left: 9cqi; top: 11cqi; width: 79cqi; padding: 6cqi 6cqi 7cqi;
+    background: #F3F1EA; color: #1a1a1a; transform: rotate(var(--tilt));
+    box-shadow: 0 6px 10px -6px rgba(0,0,0,.5);
+    clip-path: polygon(0 2%,6% 0,14% 1.5%,25% 0,38% 2%,52% 0,64% 1.5%,78% 0,90% 2%,100% 0,99% 30%,100% 62%,98.5% 100%,85% 98.5%,70% 100%,55% 98%,40% 100%,26% 98.5%,12% 100%,0 98%,1.5% 60%);
+  }
+  .clip-src { display: flex; justify-content: space-between; font-size: 4cqi; color: #555; border-bottom: 1px solid #222; padding-bottom: 1.6cqi; margin-bottom: 3.4cqi; }
+  .clip-h { display: block; font-family: 'Noto Serif TC', var(--zh); font-weight: 900; font-size: 7.6cqi; line-height: 1.3; margin-bottom: 3.4cqi; }
+  .clip-body { display: block; height: 13cqi; background: repeating-linear-gradient(#0000 0 2.4cqi, #bbb 2.4cqi calc(2.4cqi + 1px)); }
+  .photo { position: absolute; inset: 7.5cqi; border: 2.5cqi solid #fff; transform: rotate(1.8deg); box-shadow: 0 6px 10px -6px rgba(0,0,0,.5); overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .tape { position: absolute; width: 27cqi; height: 8.5cqi; left: var(--tx); top: 6.5cqi; transform: rotate(var(--tr)); z-index: 3; background: rgba(255,236,170,.75); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+
+  /* 黑膠 */
+  .vinyl {
+    position: absolute; z-index: 1; width: calc(var(--s) * 0.95); height: calc(var(--s) * 0.95);
+    left: 0; bottom: calc(var(--s) * 0.025); border-radius: 50%;
+    transform: translateX(calc(var(--s) * var(--out) * 0.95));
+    background:
+      conic-gradient(from 20deg, rgba(255,255,255,0), rgba(255,255,255,.13) 8%, rgba(255,255,255,0) 18%, rgba(255,255,255,0) 50%, rgba(255,255,255,.1) 58%, rgba(255,255,255,0) 68%),
+      repeating-radial-gradient(circle at 50% 50%, #111 0 1.2px, #1b1b1f 1.2px 2.4px);
+    box-shadow: 0 10px 18px -8px rgba(0,0,0,.6);
+  }
+  .rec--soon .vinyl { display: none; }
+  .label {
+    position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; container-type: inline-size;
+  }
+  .label::after { content: ''; position: absolute; width: 8cqi; height: 8cqi; border-radius: 50%; background: var(--paper); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .rec--are .label { background: var(--indigo); color: var(--paper); }
+  .rec--share .label { background: var(--coral); color: var(--ink); }
+  .lb-ep { font-weight: 700; font-size: 11cqi; letter-spacing: 0.06em; margin-bottom: 15cqi; }
+  .lb-t { font-weight: 900; font-size: 12.5cqi; line-height: 1.2; max-width: 80%; margin-top: 2cqi; }
+
+  /* ── 桌機：黑膠收在殼裡，選到時滑出、貼紙慢慢轉 ── */
   @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
     .shelf { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
     .shelf-head { width: 100%; }
-    .shelf-scroll { --bh: clamp(19rem, 52vh, 26rem); --sw: 5rem; overflow: visible; scroll-snap-type: none; width: max-content; min-width: 100%; }
-    .shelf-track { gap: 0.4rem; perspective: 1400px; padding-right: 22rem; }
-    .book > a, .book > div {
-      height: calc(var(--bh) * var(--h)); width: var(--sw);
-      transform-style: preserve-3d;
-      transition: width 0.55s cubic-bezier(.2,.8,.2,1);
-    }
-    /* 兩面都以左緣為軸：書脊往後轉走，封面從後面轉出來 */
-    .spine-face { display: flex; inset: 0 auto 0 0; width: var(--sw); transform-origin: left center; transition: transform 0.55s cubic-bezier(.2,.8,.2,1); }
-    .cover-face { inset: 0 auto 0 0; width: calc(var(--bh) * var(--h) * 0.8); transform-origin: left center; transform: rotateY(90deg); transition: transform 0.55s cubic-bezier(.2,.8,.2,1); }
-    .book--cover > a:hover, .book--cover > a:focus-visible { width: calc(var(--bh) * var(--h) * 0.8); }
-    .book--cover > a:hover .spine-face, .book--cover > a:focus-visible .spine-face { transform: rotateY(90deg); }
-    .book--cover > a:hover .cover-face, .book--cover > a:focus-visible .cover-face { transform: rotateY(0deg); }
-    .book > a:focus-visible { outline-offset: 6px; }
+    .shelf-scroll { --s: clamp(13rem, 18vw, 16rem); --out: 0; overflow: visible; scroll-snap-type: none; width: max-content; min-width: 100%; }
+    .crate { gap: 1.5rem; padding-right: 12rem; }
+    .rec > a { transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
+    .vinyl { transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+    .sleeve { transition: transform 0.3s; }
+    .rec:not(.rec--soon) > a:hover, .rec:not(.rec--soon) > a:focus-visible { width: calc(var(--s) * 1.72); }
+    .rec > a:hover .vinyl, .rec > a:focus-visible .vinyl { transform: translateX(calc(var(--s) * 0.72)); }
+    .rec > a:hover .label, .rec > a:focus-visible .label { animation: spin 5s linear 0.5s infinite; }
+    .rec > a:hover .sleeve, .rec > a:focus-visible .sleeve { transform: translateY(-4px); }
+    .rec > a:focus-visible { outline-offset: 6px; }
   }
+  /* 只轉貼紙：溝紋是同心圓，整張轉看不出來，轉貼紙才看得出在轉 */
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
