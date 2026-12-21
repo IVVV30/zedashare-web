@@ -7,6 +7,7 @@ const lessons = defineCollection({
     ep: z.number(),
     title: z.string(),
     spine: z.string().max(8).optional(),   // 書脊上的短標題，8 字內
+    cover: z.string().optional(),          // 書封圖，放 public/covers/，4:5
     line: z.enum(['share', 'are']),       // share＝Zeda 分享線；are＝Zedash 深度線
     summary: z.string(),
     date: z.coerce.date().optional(),
