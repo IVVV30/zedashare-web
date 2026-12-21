@@ -27,7 +27,7 @@ const full = title ? `${title}｜Zedashare` : 'Zedashare｜和 AI 一起，學�
   </header>
   <main id="main"><slot /></main>
   <footer class="site-foot wrap">
-    <p>Zedashare 由 Zeda 和 Zedash 主持。角色與部分圖像由 AI 生成，內容經人工審稿後發布。</p>
+    <p>Zedashare 由 Zeda 和 Zedash 主持。<span class="nobr">角色與部分圖像由 AI 生成，</span><span class="nobr">內容經人工審稿後發布。</span></p>
     <p><a href={IG} rel="noopener">在 Instagram 追蹤 @zedashare</a></p>
   </footer>
   <script>
@@ -56,6 +56,7 @@ const full = title ? `${title}｜Zedashare` : 'Zedashare｜和 AI 一起，學�
     nav a:hover { text-decoration: underline; }
     .site-foot { border-top: 1px solid var(--rule); margin-top: 6rem; padding-block: 2rem 3rem; color: var(--muted); font-size: var(--s-1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
     .site-foot p { margin: 0; max-width: 40em; }
+    .nobr { white-space: nowrap; }
   </style>
 </body>
 </html>
