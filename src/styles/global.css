@@ -1,0 +1,53 @@
+@import '@fontsource/noto-sans-tc/400.css';
+@import '@fontsource/noto-sans-tc/700.css';
+@import '@fontsource/noto-sans-tc/900.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/700.css';
+
+:root {
+  --ink: #12172B;
+  --paper: #F7F8FB;
+  --coral: #FA7A5A;
+  --indigo: #4F46E5;
+  --violet: #8B85FF;
+  --rule: #D9DCE6;
+  --muted: #5B6178;
+  --zh: 'Noto Sans TC', system-ui, sans-serif;
+  --latin: 'Poppins', 'Noto Sans TC', system-ui, sans-serif;
+  /* 字級：1.25 比例 */
+  --s-1: 0.875rem; --s0: 1.0625rem; --s1: 1.33rem; --s2: 1.66rem; --s3: 2.07rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --measure: 34em;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--zh); font-size: var(--s0); line-height: 1.75;
+  font-feature-settings: 'palt' 0;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; border-radius: 2px; }
+.latin { font-family: var(--latin); }
+.wrap { padding-inline: var(--gutter); max-width: 80rem; margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--gutter); top: 0.5rem; background: var(--ink); color: var(--paper); padding: 0.5rem 1rem; z-index: 10; }
+
+/* 按鈕：只有兩種，主要（墨黑實心）與次要（底線連結） */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  font-weight: 700; font-size: var(--s0); text-decoration: none;
+  background: var(--ink); color: var(--paper);
+  padding: 0.85em 1.4em; border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.btn:hover { background: #2A3150; }
+.link { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

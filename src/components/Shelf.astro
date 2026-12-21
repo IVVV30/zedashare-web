@@ -1,0 +1,86 @@
+---
+// 書架：每一集是一本書的書脊，顏色跟著主持線。桌機捲動時整排橫移（Motion Library #93），手機改成左右滑。
+import { getCollection } from 'astro:content';
+import { u } from '../scripts/url';
+const all = (await getCollection('lessons')).sort((a, b) => a.data.ep - b.data.ep);
+---
+<section id="shelf" class="shelf" aria-labelledby="shelf-h">
+  <div class="shelf-head wrap">
+    <h2 id="shelf-h">所有集數</h2>
+    <p>橘色是 Zeda 的工具分享，紫色是 Zedash 的深度觀點。</p>
+  </div>
+  <div class="shelf-track" role="list">
+    {all.map((l) => {
+      const ready = l.data.publish;
+      const Tag = ready ? 'a' : 'div';
+      return (
+        <Tag role="listitem" class:list={['spine', `spine--${l.data.line}`, { 'spine--soon': !ready }]} href={ready ? u(`lessons/${l.id}/`) : undefined}>
+          <span class="spine-ep latin">EP{String(l.data.ep).padStart(2, '0')}</span>
+          <span class="spine-title">{l.data.spine ?? l.data.title}</span>
+          <span class="spine-foot">{ready ? (l.data.line === 'share' ? 'Zeda' : 'Zedash') : '即將推出'}</span>
+        </Tag>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const track = document.querySelector<HTMLElement>('.shelf-track');
+  if (track && !calm) {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px)', () => {
+      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+      if (dist() < 40) return;
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: '.shelf', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      });
+    });
+  }
+</script>
+
+<style>
+  .shelf { padding-block: 5rem 3rem; overflow: hidden; }
+  .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; margin-bottom: 2.5rem; }
+  .shelf-head h2 { margin: 0; font-size: var(--s3); font-weight: 900; letter-spacing: 0.02em; }
+  .shelf-head p { margin: 0; color: var(--muted); }
+  .shelf-track {
+    display: flex; gap: 0.75rem; padding-inline: var(--gutter);
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    align-items: flex-end;
+  }
+  .shelf-track::-webkit-scrollbar { display: none; }
+  .spine {
+    flex: 0 0 auto; scroll-snap-align: start;
+    width: clamp(6.5rem, 11vw, 10rem); height: clamp(22rem, 62vh, 34rem);
+    display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
+    padding: 1.25rem 0.5rem; text-decoration: none; color: var(--paper);
+    border-radius: 3px 3px 2px 2px;
+    transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+  }
+  /* 書高略有不同，像真的書架 */
+  .spine:nth-child(3n+2) { height: clamp(20rem, 56vh, 31rem); }
+  .spine:nth-child(3n) { height: clamp(21rem, 59vh, 32.5rem); }
+  .spine--share { background: var(--coral); color: var(--ink); }
+  .spine--are { background: var(--indigo); }
+  .spine--soon { background: transparent; color: var(--muted); border: 2px dashed var(--rule); }
+  a.spine:hover, a.spine:focus-visible { transform: translateY(-0.9rem); }
+  .spine-ep { font-weight: 700; font-size: var(--s1); }
+  .spine-title {
+    writing-mode: vertical-rl; text-orientation: mixed;
+    font-weight: 900; font-size: clamp(1.4rem, 2.3vw, 1.85rem); line-height: 1.25; letter-spacing: 0.12em;
+    padding-block: 1.25rem; max-height: 100%; overflow: hidden;
+  }
+  .spine-foot { font-size: var(--s-1); font-weight: 700; writing-mode: vertical-rl; }
+  @media (min-width: 900px) {
+    .shelf { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+    .shelf-track { overflow: visible; scroll-snap-type: none; width: max-content; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shelf-track { overflow-x: auto !important; width: auto !important; }
+  }
+</style>

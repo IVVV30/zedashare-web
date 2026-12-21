@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { u, IG } from '../../scripts/url';
+import Character from '../../components/Character.astro';
+export async function getStaticPaths() {
+  const all = (await getCollection('lessons', (l) => l.data.publish)).sort((a, b) => a.data.ep - b.data.ep);
+  return all.map((l, i) => ({ params: { slug: l.id }, props: { l, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { l, prev, next } = Astro.props;
+const { Content } = await render(l);
+const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
+---
+<Base title={l.data.title} description={l.data.summary}>
+  <div class="lesson-grid wrap">
+  <article class={`lesson lesson--${l.data.line}`}>
+    <header>
+      <p class="kicker"><span class="latin">EP{String(l.data.ep).padStart(2, '0')}</span>　{host}</p>
+      <h1>{l.data.title}</h1>
+      <p class="sum">{l.data.summary}</p>
+      <p class="ig">
+        {l.data.reel && <a href={l.data.reel} rel="noopener">看 IG 短片</a>}
+        {l.data.carousel && <a href={l.data.carousel} rel="noopener">看 IG 圖文</a>}
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+    <aside class="follow">
+      <p>有新的一集時，IG 會先看到。</p>
+      <a class="btn" href={IG} rel="noopener">在 IG 追蹤 @zedashare</a>
+    </aside>
+    <nav class="pager" aria-label="上一集與下一集">
+      {prev ? <a href={u(`lessons/${prev.id}/`)}>上一集：{prev.data.title}</a> : <span />}
+      {next && <a href={u(`lessons/${next.id}/`)}>下一集：{next.data.title}</a>}
+    </nav>
+  </article>
+  <aside class="host" aria-hidden="true">
+    <Character who={l.data.line === 'share' ? 'zeda' : 'zedash'} sheet={l.data.line === 'share' ? 'point_blink' : 'think_blink'} label="" />
+  </aside>
+</div>
+</Base>
+
+<style>
+  .lesson { padding-block: 3rem 0; }
+  .host { display: none; }
+  @media (min-width: 1000px) {
+    .lesson-grid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; }
+    .host { display: block; position: sticky; top: 18vh; align-self: start; margin-top: 8rem; }
+  }
+  .lesson header, .prose, .follow, .pager { max-width: var(--measure); }
+  .kicker { margin: 0 0 1rem; font-weight: 700; }
+  .lesson--share .kicker { color: #C2410C; }
+  .lesson--are .kicker { color: var(--indigo); }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.2; font-weight: 900; margin: 0 0 1rem; }
+  .sum { font-size: var(--s1); color: var(--muted); margin: 0 0 1.25rem; }
+  .ig { display: flex; gap: 1.5rem; font-weight: 700; margin: 0 0 3rem; }
+  .prose :global(h2) { font-size: var(--s2); font-weight: 900; margin: 2.75rem 0 0.75rem; }
+  .prose :global(ol), .prose :global(ul) { padding-left: 1.4em; }
+  .prose :global(li) { margin-bottom: 0.6em; }
+  .prose :global(pre) { background: var(--ink); color: var(--paper); padding: 1.1rem 1.25rem; border-radius: 4px; white-space: pre-wrap; font-family: var(--zh); font-size: var(--s0); line-height: 1.7; }
+  .prose :global(pre code) { font-family: inherit; }
+  .follow { margin-top: 4rem; padding: 2rem 0; border-top: 3px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .follow p { margin: 0; font-weight: 700; }
+  .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 700; }
+</style>

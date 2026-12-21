@@ -1,0 +1,65 @@
+---
+// 一集怎麼看：左邊角色固定、右邊三步驟往下捲（Motion Library #210）。真的有先後順序，所以用編號。
+import Character from './Character.astro';
+import { u, IG } from '../scripts/url';
+const steps = [
+  { act: 'hello_blink', title: '在 IG 看一支短片', body: '每集一分鐘內，Zeda 或 Zedash 先告訴你這集要解決什麼問題。' },
+  { act: 'point_blink', title: '到這裡看完整做法', body: '短片放不下的步驟、要貼的句子、踩過的坑，都整理成一頁文字，可以邊看邊做。' },
+  { act: 'thumbs_blink', title: '自己動手試一次', body: '照著做完，把成果貼到 IG 標記 @zedashare。卡住了就留言，下一集可能就是在回答你。' },
+];
+---
+<section class="steps wrap" aria-labelledby="steps-h">
+  <h2 id="steps-h" class="steps-h">一集怎麼看</h2>
+  <div class="steps-grid">
+    <div class="steps-stage" aria-hidden="true">
+      <Character who="zeda" sheet="hello_blink" label="" class="steps-char" />
+    </div>
+    <ol class="steps-list">
+      {steps.map((s, i) => (
+        <li class="step" data-act={s.act}>
+          <span class="step-n latin">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+          {i === 0 && <a class="link" href={IG} rel="noopener">打開 @zedashare</a>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { gsap } from 'gsap';
+  gsap.registerPlugin(ScrollTrigger);
+  const fig = document.querySelector<HTMLElement>('.steps-char');
+  document.querySelectorAll<HTMLElement>('.step').forEach((el) => {
+    ScrollTrigger.create({
+      trigger: el, start: 'top 55%', end: 'bottom 55%',
+      onToggle: (self) => {
+        el.classList.toggle('is-on', self.isActive);
+        if (self.isActive && fig) fig.dispatchEvent(new CustomEvent('act', { detail: el.dataset.act }));
+      },
+    });
+  });
+</script>
+
+<style>
+  .steps { padding-block: 4rem; }
+  .steps-h { font-size: var(--s3); font-weight: 900; margin: 0 0 2rem; letter-spacing: 0.02em; }
+  .steps-grid { display: grid; gap: 2rem; }
+  .steps-stage { display: none; }
+  .steps-list { list-style: none; margin: 0; padding: 0; }
+  .step { padding-block: 2rem; border-top: 1px solid var(--rule); max-width: 30em; }
+  .step-n { font-weight: 700; font-size: var(--s2); color: var(--coral); display: block; line-height: 1; margin-bottom: 0.75rem; }
+  .step h3 { margin: 0 0 0.5rem; font-size: var(--s2); font-weight: 900; line-height: 1.35; }
+  .step p { margin: 0 0 0.75rem; color: var(--muted); }
+  @media (min-width: 900px) {
+    .steps-grid { grid-template-columns: minmax(16rem, 5fr) 7fr; gap: 4rem; }
+    .steps-stage { display: block; position: sticky; top: 12vh; height: 76vh; }
+    .steps-char { height: 100%; }
+    .steps-char :global(img) { height: 100%; width: auto; margin-inline: auto; }
+    .step { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; border-top: 0; opacity: 0.32; transition: opacity 0.4s; }
+    .step.is-on { opacity: 1; }
+  }
+  @media (min-width: 900px) and (prefers-reduced-motion: reduce) { .step { opacity: 1; min-height: auto; padding-block: 3rem; } }
+</style>

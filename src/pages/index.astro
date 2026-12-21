@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Character from '../components/Character.astro';
+import Steps from '../components/Steps.astro';
+import Shelf from '../components/Shelf.astro';
+import { u, IG } from '../scripts/url';
+---
+<Base>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <h1>和 AI 一起，<br />學會用 AI。</h1>
+      <p class="lede">Zeda 分享好用的 AI 工具，Zedash 拆解背後的道理。每集一支 IG 短片，完整做法放在這裡。</p>
+      <div class="hero-act">
+        <a class="btn" href={IG} rel="noopener">在 IG 追蹤 @zedashare</a>
+        <a class="link" href={u('#shelf')}>看所有集數</a>
+      </div>
+    </div>
+    <div class="hero-cast">
+      <Character who="zeda" sheet="hello_blink" label="Zeda 向你揮手" class="cast-zeda" />
+      <Character who="zedash" sheet="hello_blink" label="Zedash 向你揮手" class="cast-zedash" />
+    </div>
+  </section>
+
+  <Steps />
+  <Shelf />
+
+  <section class="lines wrap" aria-labelledby="lines-h">
+    <h2 id="lines-h" class="visually-hidden">兩條主持線</h2>
+    <a class="line line--share" href={u('#shelf')}>
+      <Character who="zeda" sheet="think_blink" label="Zeda" class="line-char" />
+      <div>
+        <h3>Zeda 分享</h3>
+        <p>一次教會一個 AI 工具。三個步驟，照著做就能用。</p>
+      </div>
+    </a>
+    <a class="line line--are" href={u('are/')}>
+      <Character who="zedash" sheet="think_blink" label="Zedash" class="line-char" />
+      <div>
+        <h3>Zedash 深度線</h3>
+        <p>AI 新聞背後的權力與規則。看懂一件事，再形成自己的看法。</p>
+      </div>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid; gap: 2rem; align-items: center;
+    min-height: min(calc(100svh - 5rem), 52rem); padding-block: 2rem 4rem;
+  }
+  h1 {
+    margin: 0; font-weight: 900; line-height: 1.12; letter-spacing: 0.01em;
+    font-size: clamp(2.8rem, 8.5vw, 6.4rem);
+  }
+  .lede { font-size: var(--s1); line-height: 1.7; max-width: 22em; margin: 1.5rem 0 2rem; color: var(--muted); }
+  .hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .hero-cast { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0; max-width: 34rem; justify-self: center; width: 100%; border-bottom: 3px solid var(--ink); }
+  .cast-zedash { margin-left: -12%; }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: 7fr 5fr; }
+  }
+
+  .lines { display: grid; gap: 1rem; padding-block: 4rem 0; }
+  .line {
+    display: grid; grid-template-columns: 7rem 1fr; gap: 1.25rem; align-items: center;
+    text-decoration: none; padding: 1.5rem 1.5rem 0; border-radius: 4px; overflow: hidden;
+  }
+  .line h3 { margin: 0 0 0.35rem; font-size: clamp(1.35rem, 4vw, var(--s2)); font-weight: 900; }
+  .line p { margin: 0 0 1.5rem; }
+  .line--share { background: #FFE4DB; }
+  .line--are { background: #E7E6FC; }
+  .line:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; }
+  .line-char { align-self: end; }
+  @media (min-width: 900px) { .lines { grid-template-columns: 1fr 1fr; } }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

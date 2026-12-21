@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import { u, IG } from '../scripts/url';
+interface Props { title?: string; description?: string; }
+const { title, description = 'Zeda 分享好用的 AI 工具，Zedash 拆解背後的道理。每集一支 IG 短片，完整做法放在這裡。' } = Astro.props;
+const full = title ? `${title}｜Zedashare` : 'Zedashare｜和 AI 一起，學會用 AI';
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header class="site-head wrap">
+    <a href={u('')} class="wordmark latin" aria-label="Zedashare 首頁">Zeda<span>share</span></a>
+    <nav aria-label="主要">
+      <a href={u('#shelf')}>所有集數</a>
+      <a href={u('are/')}>深度線</a>
+      <a href={IG} rel="noopener">Instagram</a>
+    </nav>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="site-foot wrap">
+    <p>Zedashare 由 Zeda 和 Zedash 主持。角色與部分圖像由 AI 生成，內容經人工審稿後發布。</p>
+    <p><a href={IG} rel="noopener">在 Instagram 追蹤 @zedashare</a></p>
+  </footer>
+  <script>
+    import Lenis from 'lenis';
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    gsap.registerPlugin(ScrollTrigger);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) {
+      const lenis = new Lenis({ duration: 1.15, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
+        const id = a.hash; if (!id || a.pathname !== location.pathname) return;
+        a.addEventListener('click', (e) => { const el = document.querySelector(id); if (el) { e.preventDefault(); lenis.scrollTo(el as HTMLElement, { offset: -16 }); } });
+      });
+    }
+  </script>
+  <style>
+    .site-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.25rem; }
+    .wordmark { font-weight: 700; font-size: 1.35rem; text-decoration: none; letter-spacing: -0.01em; }
+    .wordmark span { color: var(--coral); }
+    nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); font-size: var(--s-1); font-weight: 700; }
+    nav a { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .site-foot { border-top: 1px solid var(--rule); margin-top: 6rem; padding-block: 2rem 3rem; color: var(--muted); font-size: var(--s-1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .site-foot p { margin: 0; max-width: 40em; }
+  </style>
+</body>
+</html>

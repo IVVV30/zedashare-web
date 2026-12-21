@@ -1,0 +1,33 @@
+# 部署到 GitHub Pages。
+# 目前只能手動觸發（PIC 審稿通過前不自動上線）。上線後改成 push 到 main 自動部署。
+name: Deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_BASE: ${{ vars.SITE_BASE }}   # 接上 zedashare.com 後設為 /
+          SITE_URL: ${{ vars.SITE_URL }}     # 接上後設為 https://zedashare.com
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

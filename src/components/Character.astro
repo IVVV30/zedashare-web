@@ -1,0 +1,41 @@
+---
+// 角色 cel 動畫：讀 timesheets.json，12fps 逐格播放。減少動態時只顯示最後一格。
+import { u } from '../scripts/url';
+interface Props { who: 'zeda' | 'zedash'; sheet?: string; loop?: boolean; label: string; class?: string; }
+const { who, sheet = 'hello_blink', loop = false, label, class: cls = '' } = Astro.props;
+const still = sheet.replace('_blink', '') + '_p5';
+---
+<figure class={`character ${cls}`} data-who={who} data-sheet={sheet} data-loop={loop ? '1' : '0'} data-base={u(`characters/${who}/`)}>
+  <img src={u(`characters/${who}/${still}.webp`)} alt={label} width="360" height="555" loading="eager" decoding="async" />
+</figure>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cache: Record<string, Promise<any>> = {};
+  const sheets = (base: string) => (cache[base] ??= fetch(base + 'timesheets.json').then((r) => r.json()));
+
+  async function play(fig: HTMLElement) {
+    const base = fig.dataset.base!; const img = fig.querySelector('img')!;
+    const data = await sheets(base); const frames: string[] = data[fig.dataset.sheet!]; if (!frames) return;
+    if (calm) { img.src = base + frames[frames.length - 1] + '.webp'; return; }
+    await Promise.all([...new Set(frames)].map((f) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = base + f + '.webp'; })));
+    const ms = 1000 / (data.fps || 12); let i = 0; let last = 0; const token = Symbol(); (fig as any)._token = token;
+    const step = (t: number) => {
+      if ((fig as any)._token !== token) return;
+      if (t - last >= ms) { last = t; img.src = base + frames[i] + '.webp'; i++; if (i >= frames.length) { if (fig.dataset.loop === '1') { i = 0; } else return; } }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // 讓其他腳本可以換動作：fig.dispatchEvent(new CustomEvent('act', { detail: 'point_blink' }))
+  document.querySelectorAll<HTMLElement>('.character').forEach((fig) => {
+    fig.addEventListener('act', (e: any) => { if (fig.dataset.sheet === e.detail) return; fig.dataset.sheet = e.detail; play(fig); });
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { play(fig); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(fig);
+  });
+</script>
+
+<style>
+  .character { margin: 0; }
+  .character img { width: 100%; height: auto; }
+</style>
