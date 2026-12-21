@@ -31,3 +31,9 @@
 - 桌機：選到時黑膠滑出、貼紙慢慢轉（只轉貼紙，溝紋是同心圓轉了看不出來）。手機與減少動態：黑膠固定露出、不轉。
 - frontmatter：移除 `cover`，新增 `clip`（kicker、headline）、`photo`、`sources`。新增字體 Noto Serif TC 900（剪報標題）。
 - 已知：EP01–EP03 的 `sources` 尚未填，需 PIC 或黑妹提供原始新聞連結。
+
+## v0.3.1（2026-12-21，Claude）
+
+- 上線準備（PIC 說「上線」）：網站預設網址改為 `https://zedashare.com`、根目錄 `/`（`astro.config.mjs`），不再依賴 repo 變數；部署工作流改成推到 main 自動部署。
+- GitHub Pages 開啟與自訂網域由 PIC 在 repo 設定頁操作（Claude 環境無法呼叫 Pages／Actions 設定 API）。
+- 單集頁文章內圖片與表格樣式（為 EP05 文章準備；EP05 文章本身尚未推上，待 PIC 審稿）。

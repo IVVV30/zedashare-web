@@ -1,7 +1,9 @@
 # 部署到 GitHub Pages。
-# 目前只能手動觸發（PIC 審稿通過前不自動上線）。上線後改成 push 到 main 自動部署。
+# 推到 main 就自動部署（PIC 2026-12-21 說「上線」）；也可以手動觸發。
 name: Deploy
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,8 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          SITE_BASE: ${{ vars.SITE_BASE }}   # 接上 zedashare.com 後設為 /
-          SITE_URL: ${{ vars.SITE_URL }}     # 接上後設為 https://zedashare.com
+          SITE_BASE: ${{ vars.SITE_BASE }}   # 沒設就用 astro.config 的預設 /
+          SITE_URL: ${{ vars.SITE_URL }}     # 沒設就用 https://zedashare.com
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

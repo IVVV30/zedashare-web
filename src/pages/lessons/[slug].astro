@@ -64,6 +64,9 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
   .prose :global(li) { margin-bottom: 0.6em; }
   .prose :global(pre) { background: var(--ink); color: var(--paper); padding: 1.1rem 1.25rem; border-radius: 4px; white-space: pre-wrap; font-family: var(--zh); font-size: var(--s0); line-height: 1.7; }
   .prose :global(pre code) { font-family: inherit; }
+  .prose :global(img) { display: block; max-width: 100%; height: auto; margin: 1.5rem 0; border-radius: 4px; }
+  .prose :global(table) { border-collapse: collapse; margin: 1rem 0; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 0.45rem 1rem 0.45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .sources { max-width: var(--measure); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
   .sources h2 { font-size: var(--s1); font-weight: 900; margin: 0 0 0.5rem; }
   .sources ul { margin: 0; padding-left: 1.2em; }
