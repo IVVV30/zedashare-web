@@ -43,3 +43,4 @@
 - 網站上線：https://zedashare.com（HTTPS）。zedash-are.com 改由另一個 repo `IVVV30/zedash-are-redirect`（GitHub Pages）跳轉到 `/are/`，因為 Namecheap 的 URL Redirect 不支援 https。
 - 頁尾與深度線頁簡介：分句加 `.nobr`（`global.css`），不在詞中間斷行（PIC 指示）。
 - EP03 摘要與 IG 發布版一致：「土地是別人的」改為「沒有開門的鑰匙」（PIC 指示）。
+- 單集頁（桌機）：主持人靠近內容。欄寬由「內容 1fr＋角色 16rem」改為「內容 34em＋角色 16rem、間距 3rem、靠左」（PIC 指示）。
