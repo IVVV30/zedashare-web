@@ -52,3 +52,6 @@ a:hover { text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* 一小段字不要從中間斷行（頁尾、深度線簡介） */
+.nobr { white-space: nowrap; }

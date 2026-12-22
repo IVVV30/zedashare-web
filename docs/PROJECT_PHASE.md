@@ -37,3 +37,9 @@
 - 上線準備（PIC 說「上線」）：網站預設網址改為 `https://zedashare.com`、根目錄 `/`（`astro.config.mjs`），不再依賴 repo 變數；部署工作流改成推到 main 自動部署。
 - GitHub Pages 開啟與自訂網域由 PIC 在 repo 設定頁操作（Claude 環境無法呼叫 Pages／Actions 設定 API）。
 - 單集頁文章內圖片與表格樣式（為 EP05 文章準備；EP05 文章本身尚未推上，待 PIC 審稿）。
+
+## v0.3.2（2026-12-22，Claude）
+
+- 網站上線：https://zedashare.com（HTTPS）。zedash-are.com 改由另一個 repo `IVVV30/zedash-are-redirect`（GitHub Pages）跳轉到 `/are/`，因為 Namecheap 的 URL Redirect 不支援 https。
+- 頁尾與深度線頁簡介：分句加 `.nobr`（`global.css`），不在詞中間斷行（PIC 指示）。
+- EP03 摘要與 IG 發布版一致：「土地是別人的」改為「沒有開門的鑰匙」（PIC 指示）。
