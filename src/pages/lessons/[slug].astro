@@ -11,7 +11,7 @@ const { l, prev, next } = Astro.props;
 const { Content } = await render(l);
 const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
 ---
-<Base title={l.data.title} description={l.data.summary}>
+<Base title={l.data.title} description={l.data.summary} wide>
   <div class="lesson-grid wrap">
   <article class={`lesson lesson--${l.data.line}`}>
     <header>
@@ -49,8 +49,12 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
   .lesson { padding-block: 3rem 0; }
   .host { display: none; }
   @media (min-width: 1000px) {
-    .lesson-grid { display: grid; grid-template-columns: minmax(0, var(--measure)) 16rem; column-gap: 3rem; justify-content: start; }
-    .host { display: block; position: sticky; top: 18vh; align-self: start; margin-top: 8rem; }
+    /* 左右各 5%（.wide .wrap）＋文字 65%＋主持人最多 25%（PIC 2026-12-22） */
+    .lesson-grid { display: grid; grid-template-columns: 65fr 25fr; column-gap: 0; }
+    .lesson-grid .lesson :is(header, .prose, .follow, .pager, .sources) { max-width: none; padding-right: 3vw; }
+    .host { display: flex; justify-content: center; position: sticky; top: 12vh; align-self: start; margin-top: 8rem; }
+    .host :global(.character) { width: 100%; max-width: 25vw; }
+    .host :global(.character img) { max-height: 76vh; width: auto; max-width: 100%; margin-inline: auto; display: block; }
   }
   .lesson header, .prose, .follow, .pager { max-width: var(--measure); }
   .kicker { margin: 0 0 1rem; font-weight: 700; }

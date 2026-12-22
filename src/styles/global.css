@@ -55,3 +55,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 /* 一小段字不要從中間斷行（頁尾、深度線簡介） */
 .nobr { white-space: nowrap; }
+
+/* 寬版頁（單集頁）：桌機左右各留 5% 空白，頁首頁尾跟內容對齊（PIC 2026-12-22） */
+@media (min-width: 1000px) {
+  .wide .wrap { max-width: none; padding-inline: 5vw; }
+}

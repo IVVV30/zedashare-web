@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import { u, IG } from '../scripts/url';
-interface Props { title?: string; description?: string; }
-const { title, description = 'Zeda 分享好用的 AI 工具，Zedash 拆解背後的道理。每集一支 IG 短片，完整做法放在這裡。' } = Astro.props;
+interface Props { title?: string; description?: string; wide?: boolean; }
+const { title, wide = false, description = 'Zeda 分享好用的 AI 工具，Zedash 拆解背後的道理。每集一支 IG 短片，完整做法放在這裡。' } = Astro.props;
 const full = title ? `${title}｜Zedashare` : 'Zedashare｜和 AI 一起，學會用 AI';
 ---
 <!doctype html>
@@ -16,7 +16,7 @@ const full = title ? `${title}｜Zedashare` : 'Zedashare｜和 AI 一起，學�
   <meta property="og:description" content={description} />
   <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
 </head>
-<body>
+<body class={wide ? 'wide' : undefined}>
   <a class="skip" href="#main">跳到主要內容</a>
   <header class="site-head wrap">
     <a href={u('')} class="wordmark latin" aria-label="Zedashare 首頁">Zeda<span>share</span></a>
