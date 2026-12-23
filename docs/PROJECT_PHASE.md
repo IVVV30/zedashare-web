@@ -48,3 +48,4 @@
 - EP05 文章「Zeda 和 Zedash 是怎麼做出來的」（PIC 2026-12-23 審稿通過）與 3 張圖推上，`publish: false`，IG 發布時再打開。單集頁右側主持人保留（PIC 確認）。
 - EP05 文章公開（PIC 2026-12-24 00:18 說「EP05 發布」）。IG 連結待 Reels 發布後補進 frontmatter。
 - EP05 Reels 網址補進 frontmatter（2026-12-24）；圖文網址待 08:05 發布後補。
+- EP05 唱片架封面：補成品照 `public/sleeves/ep05.webp`（Reels 封面裁正方形，兩人揮手）與 date（PIC 指出缺封面）。
