@@ -17,6 +17,12 @@ const lessons = defineCollection({
     reel: z.string().url().optional(),
     carousel: z.string().url().optional(),
     publish: z.boolean().default(false),   // 只有 true 才會出現在網站上
+  }).superRefine((d, ctx) => {
+    // 上線清單（docs/PUBLISH_CHECKLIST.md）的自動檢查：公開的集數不能缺日期或唱片封面
+    if (!d.publish) return;
+    if (!d.date) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `EP${String(d.ep).padStart(2, "0")}：公開前要填 date` });
+    if (d.line === 'share' && !d.photo) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `EP${String(d.ep).padStart(2, "0")}：分享線公開前要放唱片封面 photo（public/sleeves/）` });
+    if (d.line === 'are' && !d.clip) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `EP${String(d.ep).padStart(2, "0")}：深度線公開前要填唱片剪報 clip` });
   }),
 });
 export const collections = { lessons };
