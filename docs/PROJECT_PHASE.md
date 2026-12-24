@@ -50,3 +50,4 @@
 - EP05 Reels 網址補進 frontmatter（2026-12-24）；圖文網址待 08:05 發布後補。
 - EP05 唱片架封面：補成品照 `public/sleeves/ep05.webp`（Reels 封面裁正方形，兩人揮手）與 date（PIC 指出缺封面）。
 - 新增 `docs/PUBLISH_CHECKLIST.md`（單集上線清單，PIC 2026-12-24 指示），`content.config.ts` 加自動檢查：公開集數缺 date、分享線缺 photo、深度線缺 clip 時 build 失敗。
+- EP05 圖文網址補進 frontmatter（2026-12-24 08:20，Muse 08:05 發布）。
