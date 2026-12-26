@@ -3,6 +3,7 @@
 // 每一集是一張唱片。殼依主持線上色，深度線貼「剪報」（我們自己排版的標題，不放新聞截圖），分享線貼成品照片。
 // 桌機：選到（滑鼠移上或鍵盤）時黑膠往右滑出、貼紙慢慢轉；集數超過一屏寬時，捲動帶動整排橫移（Motion Library #93）。
 // 手機與減少動態：黑膠固定露出一半、不轉，左右滑。
+import { parts } from '../scripts/text';
 import { getCollection } from 'astro:content';
 import { u } from '../scripts/url';
 const all = (await getCollection('lessons')).sort((a, b) => a.data.ep - b.data.ep);
@@ -31,7 +32,7 @@ const fmt = (d?: Date) => (d ? `${d.getFullYear()}.${String(d.getMonth() + 1).pa
               {l.data.clip && (
                 <span class="clip" style={`--tilt:${i % 2 ? 1.6 : -2.2}deg`}>
                   <span class="clip-src"><span>{l.data.clip.kicker}</span><span class="latin">{fmt(l.data.date)}</span></span>
-                  <span class="clip-h">{l.data.clip.headline}</span>
+                  <span class="clip-h">{parts(l.data.clip.headline).map((x) => <span class="seg">{x}</span>)}</span>
                   <span class="clip-body"></span>
                 </span>
               )}

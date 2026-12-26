@@ -3,14 +3,15 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Character from '../../components/Character.astro';
 import { u } from '../../scripts/url';
+import { parts } from '../../scripts/text';
 const list = (await getCollection('lessons', (l) => l.data.line === 'are' && l.data.publish)).sort((a, b) => b.data.ep - a.data.ep);
 ---
 <Base title="Zedash 深度線" description="Zedash 拆解 AI 新聞背後的權力與規則。">
   <section class="are wrap">
     <div class="are-head">
       <div>
-        <h1>Zedash 深度線</h1>
-        <p><span class="nobr">AI 新聞背後的權力與規則。</span><span class="nobr">每集一個問題，一個比喻，一個看法。</span></p>
+        <h1>Zedash <span class="nobr">深度線</span></h1>
+        <p>{parts('AI 新聞背後的權力與規則。每集一個問題，一個比喻，一個看法。').map((x) => <span class="seg">{x}</span>)}</p>
       </div>
       <Character who="zedash" sheet="think_blink" label="Zedash 在思考" class="are-char" />
     </div>
@@ -20,7 +21,7 @@ const list = (await getCollection('lessons', (l) => l.data.line === 'are' && l.d
           <a href={u(`lessons/${l.id}/`)}>
             <span class="latin n">EP{String(l.data.ep).padStart(2, '0')}</span>
             <span class="t">{l.data.title}</span>
-            <span class="s">{l.data.summary}</span>
+            <span class="s">{parts(l.data.summary).map((x) => <span class="seg">{x}</span>)}</span>
           </a>
         </li>
       ))}
@@ -29,7 +30,7 @@ const list = (await getCollection('lessons', (l) => l.data.line === 'are' && l.d
 </Base>
 <style>
   .are { padding-block: 2rem 0; }
-  .are-head { display: grid; grid-template-columns: 1fr 8rem; gap: 1.5rem; align-items: end; border-bottom: 3px solid var(--indigo); }
+  .are-head { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: 1.5rem; align-items: end; border-bottom: 3px solid var(--indigo); }
   h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900; margin: 0 0 0.75rem; }
   .are-head p { color: var(--muted); max-width: 26em; margin: 0 0 1.5rem; }
   .are-list { list-style: none; padding: 0; margin: 0; max-width: 46rem; }

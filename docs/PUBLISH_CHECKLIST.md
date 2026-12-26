@@ -7,7 +7,9 @@ PIC 2026-12-24 指示：發布網站時，該檢查、該寫的事項都要列�
 - [ ] `src/content/lessons/epNN.md` frontmatter 齊全：
   - `ep`、`title`、`spine`（8 字內，唱片貼紙用）、`line`（share／are）、`summary`、`date`
   - **唱片殼**：分享線放 `photo: sleeves/epNN.webp`（480×480 正方形成品照，放 `public/sleeves/`）；深度線放 `clip`（kicker＋headline，自己排版的剪報，不放新聞截圖）
-  - 深度線：`sources`（原始新聞名稱＋連結）
+  - 深度線：`question`（討論題）；`sources`（原文標題 `name`、媒體 `outlet`、日期 `date`、連結 `url`；頁面只列標題與來源）
+- [ ] 深度線內文照固定架構：發生什麼事、我的觀點、我還沒有答案的（討論題與原始新聞由程式排在後面）
+- [ ] 深度線：觀點段已由 PIC 逐句審過；來源連結逐一打開，內文每個事實都找得到對應來源
 - [ ] 文中圖片放 `src/content/lessons/epNN/`，每張 alt 寫清楚，AI 生成的圖註明「AI 生成」
 - [ ] `summary`、標題用字和 IG 發布版（caption、圖文）一致
 - [ ] 不署名參考畫家；不放別人的新聞截圖（著作權）

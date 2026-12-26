@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { u, IG } from '../../scripts/url';
+import { parts } from '../../scripts/text';
 import Character from '../../components/Character.astro';
 export async function getStaticPaths() {
   const all = (await getCollection('lessons', (l) => l.data.publish)).sort((a, b) => a.data.ep - b.data.ep);
@@ -10,6 +11,7 @@ export async function getStaticPaths() {
 const { l, prev, next } = Astro.props;
 const { Content } = await render(l);
 const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '/');
 ---
 <Base title={l.data.title} description={l.data.summary} wide>
   <div class="lesson-grid wrap">
@@ -17,17 +19,28 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
     <header>
       <p class="kicker"><span class="latin">EP{String(l.data.ep).padStart(2, '0')}</span>　{host}</p>
       <h1>{l.data.title}</h1>
-      <p class="sum">{l.data.summary}</p>
+      <p class="sum">{parts(l.data.summary).map((x) => <span class="seg">{x}</span>)}</p>
       <p class="ig">
         {l.data.reel && <a href={l.data.reel} rel="noopener">看 IG 短片</a>}
         {l.data.carousel && <a href={l.data.carousel} rel="noopener">看 IG 圖文</a>}
       </p>
     </header>
     <div class="prose"><Content /></div>
+    {l.data.question && (
+      <section class="ask" aria-label="換你想想">
+        <p class="ask-q">{parts(l.data.question).map((x) => <span class="seg">{x}</span>)}</p>
+        <p class="ask-a">選一邊，告訴我你的理由。<a href={l.data.carousel ?? l.data.reel ?? IG} rel="noopener">到 IG 留言</a></p>
+      </section>
+    )}
     {l.data.sources.length > 0 && (
       <section class="sources" aria-labelledby="src-h">
-        <h2 id="src-h">原始新聞</h2>
-        <ul>{l.data.sources.map((x) => <li><a href={x.url} rel="noopener">{x.name}</a></li>)}</ul>
+        <h2 id="src-h">{l.data.line === 'are' ? '原始新聞' : '參考資料'}</h2>
+        <ol>{l.data.sources.map((x) => (
+          <li>
+            <a href={x.url} rel="noopener">{x.name}</a>
+            {(x.outlet || x.date) && <span class="src-meta">{[x.outlet, x.date && ymd(x.date)].filter(Boolean).join('，')}</span>}
+          </li>
+        ))}</ol>
       </section>
     )}
     <aside class="follow">
@@ -51,7 +64,7 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
   @media (min-width: 1000px) {
     /* 左右各 5%（.wide .wrap）＋文字 65%＋主持人最多 25%（PIC 2026-12-22） */
     .lesson-grid { display: grid; grid-template-columns: 65fr 25fr; column-gap: 0; }
-    .lesson-grid .lesson :is(header, .prose, .follow, .pager, .sources) { max-width: none; padding-right: 3vw; }
+    .lesson-grid .lesson :is(header, .prose, .follow, .pager, .sources, .ask) { max-width: none; padding-right: 3vw; }
     .host { display: flex; justify-content: center; position: sticky; top: 12vh; align-self: start; margin-top: 8rem; }
     .host :global(.character) { width: 100%; max-width: 25vw; }
     .host :global(.character img) { max-height: 76vh; width: auto; max-width: 100%; margin-inline: auto; display: block; }
@@ -72,8 +85,16 @@ const host = l.data.line === 'share' ? 'Zeda 分享' : 'Zedash 深度線';
   .prose :global(table) { border-collapse: collapse; margin: 1rem 0; }
   .prose :global(th), .prose :global(td) { text-align: left; padding: 0.45rem 1rem 0.45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   .sources { max-width: var(--measure); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
-  .sources h2 { font-size: var(--s1); font-weight: 900; margin: 0 0 0.5rem; }
-  .sources ul { margin: 0; padding-left: 1.2em; }
+  .sources h2 { font-size: var(--s2); font-weight: 900; margin: 0 0 1rem; }
+  .sources ol { margin: 0; padding-left: 1.4em; }
+  .sources li { margin-bottom: 1.25rem; }
+  .sources li a { font-weight: 700; }
+  .src-meta { display: block; font-size: var(--s-1); color: var(--muted); }
+  /* 討論題：深度線靛紫粗線，跟深度線頁頁首同一條線 */
+  .ask { max-width: var(--measure); margin-top: 2rem; padding-top: 1.25rem; border-top: 3px solid var(--indigo); }
+  .ask-q { font-size: var(--s3); font-weight: 900; line-height: 1.35; margin: 0 0 0.75rem; }
+  .ask-a { margin: 0; }
+  .ask-a a { font-weight: 700; color: var(--indigo); white-space: nowrap; }
   .follow { margin-top: 4rem; padding: 2rem 0; border-top: 3px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
   .follow p { margin: 0; font-weight: 700; }
   .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 700; }

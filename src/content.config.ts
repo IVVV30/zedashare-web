@@ -10,7 +10,12 @@ const lessons = defineCollection({
     // 唱片殼：深度線貼「剪報」（我們自己排版的標題，不放新聞截圖），分享線貼「照片」
     clip: z.object({ kicker: z.string(), headline: z.string() }).optional(),
     photo: z.string().optional(),          // 放 public/sleeves/，正方形
-    sources: z.array(z.object({ name: z.string(), url: z.string().url() })).default([]),  // 原始新聞，顯示在單集頁
+    // 原始新聞／參考資料，顯示在單集頁。只列標題與來源（PIC 2026-12-26）。name＝原文標題，outlet＝媒體
+    sources: z.array(z.object({
+      name: z.string(), url: z.string().url(),
+      outlet: z.string().optional(), date: z.coerce.date().optional(),
+    })).default([]),
+    question: z.string().optional(),       // 留給讀者的討論題，附「到 IG 留言」
     line: z.enum(['share', 'are']),       // share＝Zeda 分享線；are＝Zedash 深度線
     summary: z.string(),
     date: z.coerce.date().optional(),
