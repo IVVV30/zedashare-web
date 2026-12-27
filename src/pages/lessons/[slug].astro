@@ -29,7 +29,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '/');
     {l.data.question && (
       <section class="ask" aria-label="換你想想">
         <p class="ask-q">{parts(l.data.question).map((x) => <span class="seg">{x}</span>)}</p>
-        <p class="ask-a">選一邊，告訴我你的理由。<a href={l.data.carousel ?? l.data.reel ?? IG} rel="noopener">到 IG 留言</a></p>
+        <p class="ask-a">{l.data.question.includes('還是') ? '選一邊，告訴我你的理由。' : '告訴我你的想法。'}<a href={l.data.carousel ?? l.data.reel ?? IG} rel="noopener">到 IG 留言</a></p>
       </section>
     )}
     {l.data.sources.length > 0 && (
