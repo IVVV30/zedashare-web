@@ -92,9 +92,11 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '/');
   .src-meta { display: block; font-size: var(--s-1); color: var(--muted); }
   /* 討論題：深度線靛紫粗線，跟深度線頁頁首同一條線 */
   .ask { max-width: var(--measure); margin-top: 2rem; padding-top: 1.25rem; border-top: 3px solid var(--indigo); }
+  .lesson--share .ask { border-top-color: #FA7A5A; }
   .ask-q { font-size: var(--s3); font-weight: 900; line-height: 1.35; margin: 0 0 0.75rem; }
   .ask-a { margin: 0; }
   .ask-a a { font-weight: 700; color: var(--indigo); white-space: nowrap; }
+  .lesson--share .ask-a a { color: #C2410C; }
   .follow { margin-top: 4rem; padding: 2rem 0; border-top: 3px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
   .follow p { margin: 0; font-weight: 700; }
   .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; font-weight: 700; }
